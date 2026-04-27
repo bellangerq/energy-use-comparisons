@@ -328,6 +328,7 @@
         }
 
         .share-btn svg {
+            pointer-events: none;
             width: 20px;
             height: 20px;
         }
@@ -881,13 +882,13 @@
                       <div class="no-data" id="noData">Select products to compare energy use through the day</div>
                   </div>
                   <div class="share-container">
-                      <button class="share-btn" onclick="toggleShareMenu()" id="shareBtn" aria-label="Share">
+                      <button aria-haspopup="true" aria-expanded="false" aria-controls="shareMenu" class="share-btn" onclick="toggleShareMenu()" onkeydown="closeShareMenu()" id="shareBtn" aria-label="Share">
                           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                           </svg>
                       </button>
-                      <div class="share-menu" id="shareMenu">
-                          <button class="share-menu-item" onclick="copyURL()">Copy URL</button>
+                      <div class="share-menu" id="shareMenu" role="menu" onkeydown="closeShareMenu()">
+                          <button class="share-menu-item" onclick="copyURL()" aria-live="true">Copy URL</button>
                           <button class="share-menu-item" onclick="downloadChart()">Download PNG</button>
                       </div>
                   </div>
@@ -2270,8 +2271,26 @@
         }
 
         function toggleShareMenu() {
+            const button = event.target
             const menu = document.getElementById('shareMenu');
+            const isOpen = button.getAttribute('aria-expanded') === 'true'
+            
+            button.setAttribute('aria-expanded', !isOpen)
             menu.classList.toggle('show');
+        }
+          
+        // Close share menu on escape keydown
+        function closeShareMenu() {
+            if (event.keyCode !== 27) {
+              return
+            }
+            
+            const button = document.getElementById('shareBtn')
+            const menu = document.getElementById('shareMenu');
+
+            button.setAttribute('aria-expanded', false)
+            menu.classList.remove('show');
+            button.focus();
         }
 
         function copyURL() {
@@ -2281,15 +2300,15 @@
             navigator.clipboard.writeText(url).then(() => {
                 // Show success state
                 const originalText = button.textContent;
-                button.textContent = '✓ Copied!';
+                button.innerHTML = '<span aria-hidden="true">✓</span> Copied!';
                 button.classList.add('success');
 
-                // Close menu and reset after 1.5 seconds
+                // Close menu and reset after 3.5 seconds
                 setTimeout(() => {
                     button.textContent = originalText;
                     button.classList.remove('success');
                     document.getElementById('shareMenu').classList.remove('show');
-                }, 1500);
+                }, 3500);
             }).catch(err => {
                 console.error('Failed to copy URL:', err);
                 alert('Failed to copy URL. Please copy it manually from the address bar.');
