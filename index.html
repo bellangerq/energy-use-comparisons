@@ -142,6 +142,8 @@
             display: flex;
             align-items: center;
             gap: 5px;
+            font-size: 12px;
+            color: #5d636f;
         }
 
         .input-group input {
@@ -158,14 +160,9 @@
             border-color: #206dc5;
         }
 
-        .input-group label {
-            font-size: 12px;
-            color: hsl(220, 9%, 40%);
-        }
-
         .fixed-value {
             font-size: 12px;
-            color: hsl(220, 9%, 40%);
+            color: #5d636f;
             font-style: italic;
         }
 
@@ -431,6 +428,12 @@
             margin-bottom: 20px;
         }
 
+        .search-box label {
+          color: #1f2937;
+          font-size: 13px;
+          font-weight: 700;
+        }
+
         .search-box input {
             width: 100%;
             padding: 12px 15px;
@@ -438,6 +441,7 @@
             border-radius: 8px;
             font-size: 15px;
             transition: border-color 0.3s ease;
+            margin-top: 4px;
         }
 
         .search-box input:focus {
@@ -481,6 +485,7 @@
             color: #2E5F8A;
             padding: 15px 0 10px 0;
             margin-top: 15px;
+            margin-bottom: 10px;
             border-bottom: 2px solid #206dc5;
         }
 
@@ -846,7 +851,8 @@
                       </div>
                   </div>
                   <div class="search-box">
-                      <input type="text" id="searchInput" placeholder="Search products..." oninput="filterProducts()">
+                      <label for="searchInput">Search products</label>
+                      <input type="text" id="searchInput" placeholder="Fridge..." oninput="filterProducts()">
                   </div>
                   <button class="clear-btn-subtle" onclick="clearAll()">Clear all selections</button>
                   <div id="productsList"><p style="color:#999; font-size:13px; padding:8px 0;">Loading products...</p></div>
@@ -1378,10 +1384,10 @@
                 // Regular product item
                 return `
                     <div class="product-item ${savedStates[index]?.selected ? 'selected' : ''}" id="product-${index}">
-                        <div class="product-header" onclick="toggleProduct(${index})">
+                        <label class="product-header">
                             <input type="checkbox" id="check-${index}" ${savedStates[index]?.checked ? 'checked' : ''} onchange="handleCheckboxChange(${index})" onclick="event.stopPropagation()">
                             <span class="product-name">${product.name}</span>
-                        </div>
+                        </label>
                         <div class="custom-inputs">
                             ${renderInputs(product, index)}
                         </div>
@@ -1458,33 +1464,33 @@
                         : `updateChart(); updateURL()`;
                     return `
                         <div class="input-row">
-                            <div class="input-group">
+                            <label class="input-group">
                                 <input type="number" id="input1-${index}" min="0" max="24" value="${defaultHours}" onchange="${hoursOnchange}">
-                                <label>hours</label>
-                            </div>
-                            <div class="input-group">
+                                <span>hours</span>
+                            </label>
+                            <label class="input-group">
                                 <input type="number" id="input2-${index}" min="0" max="59" value="${defaultMinutes}" onchange="${hoursOnchange}">
-                                <label>minutes</label>
-                            </div>
+                                <span>minutes</span>
+                            </label>
                         </div>
                     `;
 
                 case 'cycles':
                     return `
                         <div class="input-row">
-                            <div class="input-group">
+                            <label class="input-group">
                                 <input type="number" id="input1-${index}" min="1" value="1" onchange="updateChart(); updateURL()">
-                                <label>cycles</label>
-                            </div>
+                                <span>cycles</span>
+                            </label>
                         </div>
                     `;
 
                 case 'boils':
                     return `
                         <div class="input-row">
-                            <div class="input-group">
+                            <label class="input-group">
                                 <input type="number" id="input1-${index}" min="1" value="1" onchange="updateChart(); updateURL()">
-                                <label>full boils</label>
+                                <span>full boils</span>
                             </div>
                         </div>
                     `;
@@ -1492,10 +1498,10 @@
                 case 'queries':
                     return `
                         <div class="input-row">
-                            <div class="input-group">
+                            <label class="input-group">
                                 <input type="number" id="input1-${index}" min="1" value="1" onchange="updateChart(); updateURL()">
-                                <label>queries</label>
-                            </div>
+                                <span>queries</span>
+                            </label>
                         </div>
                     `;
 
@@ -1504,10 +1510,10 @@
                     const unitLabel = distanceUnit === 'km' ? 'km' : 'miles';
                     return `
                         <div class="input-row">
-                            <div class="input-group">
+                            <label class="input-group">
                                 <input type="number" id="input1-${index}" min="1" value="10" onchange="updateChart(); updateURL()">
-                                <label>${unitLabel}</label>
-                            </div>
+                                <span>${unitLabel}</span>
+                            </label>
                         </div>
                     `;
 
