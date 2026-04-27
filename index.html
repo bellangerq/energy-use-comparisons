@@ -810,6 +810,17 @@
                 font-size: 1.1em;
             }
         }
+
+        /* Visually hide content */
+        .visually-hidden {
+          clip: rect(0 0 0 0);
+          clip-path: inset(50%);
+          height: 1px;
+          overflow: hidden;
+          position: absolute;
+          white-space: nowrap;
+          width: 1px;
+        }
     </style>
 </head>
 <body>
@@ -822,6 +833,7 @@
 
           <div class="content">
               <div class="products-panel">
+                  <h2 class="visually-hidden">Filters</h2>
                   <div class="settings-panel">
                       <div class="view-section">
                           <div class="view-tabs">
@@ -851,8 +863,8 @@
                       </div>
                   </div>
                   <div class="search-box">
-                      <label for="searchInput">Search products</label>
-                      <input type="text" id="searchInput" placeholder="Fridge..." oninput="filterProducts()">
+                      <label class="visually-hidden" for="searchInput">Search products</label>
+                      <input type="text" id="searchInput" placeholder="Search products..." oninput="filterProducts()">
                   </div>
                   <button class="clear-btn-subtle" onclick="clearAll()">Clear all selections</button>
                   <div id="productsList"><p style="color:#999; font-size:13px; padding:8px 0;">Loading products...</p></div>
@@ -891,6 +903,7 @@
               </div>
 
               <div id="description" class="tab-content active">
+                  <h2>Description of the project</h2>
                   <h3>Disclaimer</h3>
                   <p>This tool was designed to get a sense of the differences in energy consumption between different products. It's often difficult to understand whether activities matter a lot or very little for our overall energy consumption.</p>
                   <p>These numbers represent typical products and usage (specifically for the UK, although it will often generalise elsewhere), and might not reflect your own personal circumstances. If you want to get precise measurements, you will need to use dedicated energy monitoring equipment.</p>
