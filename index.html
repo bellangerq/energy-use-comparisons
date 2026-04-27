@@ -215,6 +215,8 @@
             transition: all 0.2s ease;
             position: relative;
             bottom: -2px;
+            flex-basis: 50%;
+            justify-content: center;
         }
 
         .view-tab:hover {
@@ -222,7 +224,7 @@
             background: #f3f4f6;
         }
 
-        .view-tab.active {
+        .view-tab[aria-checked="true"] {
             color: #2E5F8A;
             border-bottom-color: #2E5F8A;
             background: none;
@@ -837,12 +839,12 @@
                   <div class="settings-panel">
                       <div class="view-section">
                           <div class="view-tabs">
-                              <button class="view-tab active" data-view="energy" onclick="switchViewMode('energy')">
-                                  <span class="tab-icon">⚡</span>
+                              <button role="switch" aria-checked="true" type="button" class="view-tab" data-view="energy" onclick="switchViewMode('energy')">
+                                  <span class="tab-icon" aria-hidden="true">⚡</span>
                                   <span class="tab-text">Energy</span>
                               </button>
-                              <button class="view-tab" data-view="cost" onclick="switchViewMode('cost')">
-                                  <span class="tab-icon">💷</span>
+                              <button role="switch" aria-checked="false" type="button" class="view-tab" data-view="cost" onclick="switchViewMode('cost')">
+                                  <span class="tab-icon" aria-hidden="true">💷</span>
                                   <span class="tab-text">Cost</span>
                               </button>
                           </div>
@@ -1841,13 +1843,13 @@
         };
 
         function getViewMode() {
-            const activeTab = document.querySelector('.view-tab.active');
+            const activeTab = document.querySelector('.view-tab[aria-checked="true"]');
             return activeTab ? activeTab.dataset.view : 'energy';
         }
 
         function switchViewMode(mode) {
             document.querySelectorAll('.view-tab').forEach(tab => {
-                tab.classList.toggle('active', tab.dataset.view === mode);
+                tab.setAttribute('aria-checked', tab.dataset.view === mode)
             });
             const countrySelector = document.getElementById('countrySelector');
             if (countrySelector) {
