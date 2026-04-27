@@ -524,7 +524,7 @@
             color: #206dc5;
         }
 
-        .tab-button.active {
+        .tab-button[aria-selected="true"] {
             color: #2E5F8A;
             border-bottom-color: #206dc5;
         }
@@ -898,14 +898,14 @@
 
       <div class="container">
           <div class="info-section">
-              <div class="tabs">
-                  <button class="tab-button active" onclick="switchTab('description')">Description</button>
-                  <button class="tab-button" onclick="switchTab('methodology')">Methodology</button>
-                  <button class="tab-button" onclick="switchTab('changelog')">Change log</button>
+              <div class="tabs" role="tablist" aria-label="About the project">
+                  <button class="tab-button" aria-controls="description" type="button" role="tab" aria-selected="true" onclick="switchTab()" onkeydown="switchTab()">Description</button>
+                  <button class="tab-button" tabindex="-1" aria-controls="methodology" type="button" role="tab" aria-selected="false" onclick="switchTab()" onkeydown="switchTab()">Methodology</button>
+                  <button class="tab-button" tabindex="-1" aria-controls="changelog" type="button" role="tab" aria-selected="false" onclick="switchTab()" onkeydown="switchTab()">Change log</button>
               </div>
 
-              <div id="description" class="tab-content active">
-                  <h2>Description of the project</h2>
+              <div role="tabpanel" aria-labelledby="description-panel-heading" id="description" class="tab-content active">
+                  <h2 id="description-panel-heading">Description of the project</h2>
                   <h3>Disclaimer</h3>
                   <p>This tool was designed to get a sense of the differences in energy consumption between different products. It's often difficult to understand whether activities matter a lot or very little for our overall energy consumption.</p>
                   <p>These numbers represent typical products and usage (specifically for the UK, although it will often generalise elsewhere), and might not reflect your own personal circumstances. If you want to get precise measurements, you will need to use dedicated energy monitoring equipment.</p>
@@ -918,8 +918,8 @@
                   <p>This tool was built by <a href="https://sustainabilitybynumbers.com/" target="_blank">Hannah Ritchie</a>, with the help of Claude Code.</p>
               </div>
 
-              <div id="methodology" class="tab-content">
-                  <h2>Methodology and Sources for Energy Consumption Estimates</h2>
+              <div role="tabpanel" aria-labelledby="methodology-panel-heading" id="methodology" class="tab-content">
+                  <h2 id="methodology-panel-heading">Methodology and Sources for Energy Consumption Estimates</h2>
 
                   <h3>1. General Methodology</h3>
                   <p>All energy consumption values in this tool are measured in watt-hours (Wh), which is the amount of energy consumed over time. The basic formula for calculating energy consumption is:</p>
@@ -1135,8 +1135,8 @@
                   <p>Per hour, they will use 2,000 Wh when used continuously. Most people will take breaks and pauses during this time, so you should take that into account. If you break half the time, and use one for an hour, then the energy use is equivalent to half an hour (1,000 Wh).</p>
               </div>
 
-              <div id="changelog" class="tab-content">
-                  <h2>Change log</h2>
+              <div role="tabpanel" aria-labelledby="changelog-panel-heading" id="changelog" class="tab-content">
+                  <h2 id="changelog-panel-heading">Change log</h2>
                   <p>I appreciate all of the feedback and comments from users. I continue to implement fixes and updates based on these suggestions.</p>
                   <p>Here is a log of changes and improvements.</p>
 
@@ -2223,24 +2223,50 @@
             }, 'image/png', 1.0);
         }
 
-        function switchTab(tabName) {
-            // Hide all tab contents
-            const tabContents = document.querySelectorAll('.tab-content');
-            tabContents.forEach(content => {
+        function switchTab() {
+          // Abort if keyCode is not matching arrow keys
+          const authorizedKeyCodes = [37, 38, 39, 40]
+          if (event.type === 'keydown' && !authorizedKeyCodes.includes(event.keyCode)) {
+            return
+          }
+
+          const tabButtons = Array(...document.querySelectorAll('.tab-button'));
+          const currentIndex = tabButtons.findIndex(el => el === event.target);
+          let targetIndex = currentIndex
+
+          // Handle navigatin with arrow keys
+          if (event.type === "keydown") {
+            event.preventDefault()
+
+            // Go to previous tab (left or bottom arrows)
+            if (event.keyCode === 37 || event.keyCode === 40) {
+              targetIndex = currentIndex - 1 < 0 ? tabButtons.length - 1 : currentIndex - 1
+              // Go to next tab (right or top arrows)
+            } else {
+              targetIndex = currentIndex + 1 > tabButtons.length - 1 ? 0 : currentIndex + 1
+            }
+          }
+
+          // Set active state on tab button
+          tabButtons.forEach((button, i) => {
+            button.setAttribute('aria-selected', targetIndex === i)
+            if (targetIndex === i) {
+              button.removeAttribute('tabindex')
+              button.focus()
+            } else {
+              button.setAttribute('tabindex', '-1')
+            }
+          });
+
+          // Set active state on tab panel
+          const tabContents = document.querySelectorAll('.tab-content');
+          tabContents.forEach((content, i) => {
+              if (targetIndex === i) {
+                content.classList.add('active');
+              } else {
                 content.classList.remove('active');
-            });
-
-            // Remove active state from all buttons
-            const tabButtons = document.querySelectorAll('.tab-button');
-            tabButtons.forEach(button => {
-                button.classList.remove('active');
-            });
-
-            // Show selected tab content
-            document.getElementById(tabName).classList.add('active');
-
-            // Add active state to clicked button
-            event.target.classList.add('active');
+              }
+          });
         }
 
         function toggleShareMenu() {
