@@ -273,6 +273,70 @@
             border-radius: 10px;
             padding: 15px;
         }
+        
+        .table-disclosure summary {
+          margin-top: 20px;
+          color: #6b7280;
+          border: 1px solid #d1d5db;
+          padding: 8px 16px;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 13px;
+          font-weight: 400;
+          width: max-content;
+          transition: all 0.2s ease;
+        }
+
+        .table-disclosure summary:hover {
+          background: #f3f4f6;
+          color: #374151;
+          border-color: #9ca3af;
+        }
+
+        .table-no-data {
+          color: #9ca3af;
+          font-size: 1.2em;
+          text-align: center;
+        }
+
+        .table {
+          margin-top: 10px;
+          table-layout: fixed;
+        }
+
+        .table-head {
+          font-size: 14px;
+          border-bottom: 1px solid #d1d5db;
+          padding: 0.25rem 0.5rem 0.5rem;
+          text-align: start;
+        }
+
+        .table-row:nth-child(even) td, .table-row:nth-child(even) th {
+          background: #f9f9fb;
+        }
+
+        
+        .table-cell {
+          font-size: 14px;
+          padding: 0.25rem 0.5rem;
+          font-weight: 400;
+        }
+
+        th.table-cell {
+          text-align: start;
+        }
+
+        .table-cell span {
+          display: block;
+          font-size: 12px;
+          font-style: italic;
+          color: #6b7280;
+        }
+
+        .table {
+          border-collapse: collapse;
+          width: 100%;
+        }
 
         .footer-notes {
             margin-top: 15px;
@@ -881,6 +945,22 @@
                       <canvas id="energyChart"></canvas>
                       <div class="no-data" id="noData">Select products to compare energy use through the day</div>
                   </div>
+
+                  <details class="table-disclosure">
+                    <summary>Show tabular data</summary>
+                    <table id="table" class="table">
+                      <caption class="visually-hidden">Energy consumption<br />Estimates measured in watt-hours (Wh).</caption>
+                      <thead>
+                        <tr>
+                          <th class="table-head">Product</th>
+                          <th class="table-head">Energy consumption</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                      </tbody>
+                    </table>
+                  </details>
+
                   <div class="share-container">
                       <button aria-haspopup="true" aria-expanded="false" aria-controls="shareMenu" class="share-btn" onclick="toggleShareMenu()" onkeydown="closeShareMenu()" id="shareBtn" aria-label="Share">
                           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1944,6 +2024,10 @@
                 : 'rgb(185, 72, 68)';
             const descriptions = selectedData.map(d => d.description);
 
+            // Show table
+            const tableContainer = document.querySelector('.table-disclosure')
+            tableContainer.removeAttribute('hidden')
+
             const noDataDiv = document.getElementById('noData');
 
             if (selectedProducts.length === 0) {
@@ -1952,6 +2036,11 @@
                     chart.destroy();
                     chart = null;
                 }
+
+                // Hide table
+                const tableContainer = document.querySelector('.table-disclosure')
+                tableContainer.setAttribute('hidden', 'hidden')
+                
                 return;
             }
 
@@ -2089,6 +2178,32 @@
                     }
                 }]
             });
+
+            // Update tabular data
+            const tableCaption = document.querySelector('#table caption')
+            const tableBody = document.querySelector('#table tbody')
+            const tableHead = document.querySelector('#table .table-head:last-child')
+
+            tableCaption.textContent = viewMode === 'cost'
+              ? `Estimated energy cost in ${countryPrices[getSelectedCountry()].name}`
+              : 'Energy consumption — Estimates measured in watt-hours (Wh)'
+
+            tableHead.textContent = viewMode === 'cost'
+              ? 'Energy cost'
+              : 'Energy consumption'
+
+            const str = selectedProducts.map((p, i) => {
+              return `
+                <tr class="table-row">
+                  <th scope="row" class="table-cell">
+                    ${p}
+                    <span>${descriptions[i]}</span>
+                  </th>
+                  <td class="table-cell">${viewMode === 'cost' ? currency + displayValues[i].toFixed(2) : formatWh(displayValues[i]) + ' Wh'}</td>
+                </tr>
+              `
+            }).join('')
+            tableBody.innerHTML = str
 
             // Update footer notes
             updateFooterNotes();
