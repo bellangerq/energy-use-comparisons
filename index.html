@@ -58,6 +58,20 @@
             opacity: 0.9;
         }
 
+        .skip-link {
+          background: white;
+          color: #2563eb;
+          padding: 0.25rem 0.5rem;
+
+          position: absolute;
+          top: 1rem;
+          transform: translateY(calc(-100% - 1rem));
+        }
+
+        .skip-link:focus {
+          transform: none;
+        }
+
         .content {
             display: grid;
             grid-template-columns: 350px 1fr;
@@ -892,6 +906,7 @@
 </head>
 <body>
     <main>
+      <a href="#chartPanel" class="skip-link">Skip filters</a>
       <div class="container">
           <div class="header">
               <h1>Does that use a lot of energy?</h1>
@@ -938,7 +953,7 @@
                   <button class="clear-btn" onclick="clearAll()">Clear All Selections</button>
               </div>
 
-              <div class="chart-panel">
+              <div id="chartPanel" class="chart-panel">
                   <h2 id="chartTitle">Energy consumption</h2>
                   <p class="chart-subtitle" id="chartSubtitle">Estimates measured in watt-hours (Wh).</p>
                   <div class="chart-container">
